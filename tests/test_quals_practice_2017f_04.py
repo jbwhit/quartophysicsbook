@@ -1,4 +1,4 @@
-"""Symbolic verification of qual-2017f-04.qmd: force on the cap of a charged shell.
+"""Symbolic verification of quals-practice.qmd: force on the cap of a charged shell.
 
 Gaussian units. The given tensor T^{ij} is the momentum flux, so the force on
 the charge inside a closed surface S is F_i = -oint T^{ij} n_j dA.

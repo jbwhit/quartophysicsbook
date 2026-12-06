@@ -1,4 +1,4 @@
-"""Symbolic verification of qual-2001f-03.qmd (UCSD qual, Fall 2001, Problem 3).
+"""Symbolic verification of quals-practice.qmd (UCSD qual, Fall 2001, Problem 3).
 
 A gas-filled cylinder whose metal bottom and piston form a parallel-plate
 capacitor. Charging it to a fixed voltage V pulls the piston down; the gas
@@ -151,7 +151,9 @@ def test_qual_2001f_03_limit_pull_in():
 
 
 def test_qual_2001f_03_key_intermediate_line():
-    """The key uses g = d/d0. Its line p0(1/g - g) is a slip for p0(1/g - 1).
+    """The key writes f for d/d0 (g here; our f is the fractional decrease).
+
+    Its line p0(1/g - g) is a slip for p0(1/g - 1).
 
     p0(1/g - 1) times g^2/p0 gives g(1-g) = K (the stated answer).
     p0(1/g - g) times g^2/p0 gives g(1-g^2) = K, which does not.

@@ -68,7 +68,7 @@ Dimensions: $\dfrac{\text{C}}{(\text{C}^2/\text{N m}^2)\,\text{m}^2} = \text{N/C
 
 $$\sigma = -\varepsilon_0 E = -\frac{Q}{2\pi d^2}$$
 
-**Force per area.** A patch of surface charge feels the field of everything *except itself*. Its own field is $\sigma/2\varepsilon_0$ on each side, so the field from everything else is the average of the outside ($E$) and inside ($0$) fields, $E/2$:
+**Force per area.** A patch of surface charge feels the field of everything *except itself*. Its own field is $\sigma/2\varepsilon_0$ on each side, so the field from everything else is the average of the outside ($E$) and inside ($0$) fields, $E/2$.
 
 With $+\hat z$ up, the field just above $P$ points down for $Q > 0$: $E_z = -E$ and $\sigma = \varepsilon_0 E_z$. The upward pull per area is
 
@@ -84,7 +84,7 @@ Dimensions: $\dfrac{\text{C}^2}{\text{N m}^2} \cdot \dfrac{\text{N}^2}{\text{C}^
 
 $$\rho g h = p_E$$
 
-Two equations ($E$ and the balance), one unknown ($h$). Done.
+Two equations ($E$ and the balance), two unknowns ($E$ and $h$). Done.
 
 ### Determination (D'algebra) {.unnumbered}
 
@@ -200,7 +200,7 @@ Unknowns: $\mathbf{F}$, $\mathbf{F}_\text{ext}$. Equations: the surface integral
 
 ### Determination (D'algebra) {.unnumbered}
 
-$$d\mathbf{F} = -T^{ij}\hat r_j\,dA = \frac{E^2}{8\pi}\,\hat{\mathbf{r}}\,dA = \frac{Q^2}{8\pi R^4}\,\hat{\mathbf{r}}\,dA$$
+$$dF_i = -T^{ij}\hat r_j\,dA = \frac{E^2}{8\pi}\,\hat r_i\,dA = \frac{Q^2}{8\pi R^4}\,\hat r_i\,dA$$
 
 Outward pressure $E^2/8\pi$ on every patch. Project onto $z$ and integrate over the cap:
 
@@ -293,7 +293,7 @@ $z$ points up the cylinder axis, from the bottom plate ($z = 0$) to the piston (
 
 : {.striped .hover}
 
-Assumptions: plates wide compared to $d$ (no fringing); the gas has $\varepsilon_r \approx 1$; the compression is slow enough to be isothermal (fixed gas amount and temperature), so Boyle's law holds; the external load does not change.
+Assumptions: plates wide compared to $d$ (no fringing); the gas has $\varepsilon_r \approx 1$; the compression is slow enough to be isothermal (fixed gas amount and temperature), so Boyle's law holds; the external load does not change; the piston slides without friction.
 
 ### Diagnosis {.unnumbered}
 
@@ -420,7 +420,7 @@ See the callout above. Two pictures carry the whole problem: a force balance on 
 
 ### Definitions & Given Data {.unnumbered}
 
-Everything is per molecule, so the ideal gas law is $p = n k_B T$. (Per mole works identically: swap $m \to$ molar mass, $k_B \to R$, $c_p \to$ molar $c_p$. The exam key does this, which is why it writes $R$.)
+Everything is per molecule, so the ideal gas law is $p = n k_B T$. (Per mole works identically: swap $m \to$ molar mass, $k_B \to R$, $c_p \to$ molar $c_p$.)
 
 | Variable | Description | Units |
 |----------|-------------------------------|-------|
@@ -471,7 +471,7 @@ Dimensions: $mg/k_B$ is K/m, divided by K, gives 1/m. $\checkmark$
 
 **(b)** First law for one molecule's worth of gas, written with enthalpy $h$ (natural at constant pressure), $v = 1/n$ the volume per molecule:
 
-$$dh = T\,ds + v\,dp, \qquad dh = c_p\,dT$$
+$$dh = T\,ds + v\,dp, \qquad dh = c_p\,dT \quad \text{(ideal gas: } h = h(T) \text{ only)}$$
 
 Adiabatic and reversible means $ds = 0$:
 
@@ -602,7 +602,7 @@ Assumptions, all on the page:
 1. Everything is a black body ($\varepsilon = 1$). For grey paper, $\varepsilon$ multiplies every term in the balance and cancels.
 2. The paper is thin: both faces are at the same $T_p$.
 3. No convection or conduction (the problem says so). Steady state.
-4. The paper is small: $T_c$ does not vary over it, and it does not shade the coals.
+4. The paper is small: the view factor $F$ (so the coal irradiance) does not vary over it, and it does not shade the coals.
 5. The bottom face sees coals for $\theta \le \theta_m$ and ground everywhere else in the lower hemisphere. The top face sees only sky.
 6. Coal temperature. Glowing coals are dull orange-red: far redder than a tungsten filament ($\approx 2700$ K), but well past the Draper point ($\approx 800$ K) where things first glow visibly. Take $T_c \approx 1000 \pm 100$ K. Wien: $\lambda_\text{max} = b/T_c \approx 2.9\;\mu\text{m}$, deep in the infrared. We see only the short-wavelength tail -- hence red.
 
@@ -679,16 +679,16 @@ $$\frac{z}{D} = \frac{1}{2}\sqrt{\frac{10000 - 1250 + 16}{1250 - 81 - 16}} = \fr
 
 $$\boxed{z \approx 1.4\,D}$$
 
-Here $F = 1153/9919 \approx 0.12$: coal irradiance $F\sigma T_c^4 \approx 0.12 \times 57\text{ kW m}^{-2} \approx 6.6\text{ kW m}^{-2}$, six or seven times full sunlight. Units: every $T^4$ cancels, $z$ comes out in units of $D$. ✓
+Here $F = 1153/9919 \approx 0.12$: coal irradiance $F\sigma T_c^4 \approx 0.116 \times 56.7\text{ kW m}^{-2} \approx 6.6\text{ kW m}^{-2}$, six or seven times full sunlight. Units: every $T^4$ cancels, $z$ comes out in units of $D$. ✓
 
 Error estimate. The coal temperature dominates. $\ln(z/D) = \tfrac{1}{2}\ln(\text{num}) - \tfrac{1}{2}\ln(\text{den})$, so
 
 $$\frac{\delta z}{z} = \frac{2T_c^4}{T_c^4 - 2T_p^4 + T_s^4}\,\frac{\delta T_c}{T_c} \approx 2.3\,\frac{\delta T_c}{T_c}$$
 
-$T_c = 900$ K gives $z/D \approx 1.07$; $T_c = 1100$ K gives $z/D \approx 1.70$. The ignition temperature matters too: $\delta z/z \approx -2.4\,\delta T_p/T_p$, so $\pm 25$ K on $T_p$ moves $z$ by $\mp 12\%$. Coal emissivity $\varepsilon_c \approx 0.9$ lowers $z$ by about $6\%$. All told:
+$T_c = 900$ K gives $z/D \approx 1.07$; $T_c = 1100$ K gives $z/D \approx 1.70$. The ignition temperature matters too: $\delta z/z \approx -2.45\,\delta T_p/T_p$, so $\pm 25$ K on $T_p$ moves $z$ by $\mp 12\%$. Coal emissivity $\varepsilon_c \approx 0.9$ lowers $z$ by about $6\%$. All told:
 
 $$z \approx 1.4\,D \quad (\text{range } 1\text{--}2\,D)$$
 
-Sanity check on the neglected air. Convection off both faces, $2h(T_p - T_\text{air})$ with $h \approx 10$--$20$ W m$^{-2}$ K$^{-1}$ and $T_\text{air} = 300$ K, adds $4$--$8$ kW m$^{-2}$ of loss, comparable to the radiative loss $\sigma(2T_p^4 - T_g^4 - T_s^4) \approx 6.5$ kW m$^{-2}$. With 300 K air, that pulls the answer in to $z \approx 0.85$--$1.0\,D$. But the air above a fire is not at 300 K. Air cooler than the paper still cools it, only less; air hotter than the paper heats it. So in a real fire convection can shift the answer either way, by an amount that depends on the plume. The radiative answer is the answer to the problem as posed (convection ignored), not a bound on a real fire.
+Sanity check on the neglected air. Convection off both faces, $2h(T_p - T_\text{air})$ with $h \approx 10$--$20$ W m$^{-2}$ K$^{-1}$ and $T_\text{air} = 300$ K, adds $4$--$8$ kW m$^{-2}$ of loss, comparable to the background radiative loss (no coals) $\sigma(2T_p^4 - T_g^4 - T_s^4) \approx 6.5$ kW m$^{-2}$. With 300 K air, that pulls the answer in to $z \approx 0.85$--$1.0\,D$. But the air above a fire is not at 300 K. Air cooler than the paper still cools it, only less; air hotter than the paper heats it. So in a real fire convection can shift the answer either way, by an amount that depends on the plume. The radiative answer is the answer to the problem as posed (convection ignored), not a bound on a real fire.
 
 

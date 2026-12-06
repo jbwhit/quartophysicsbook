@@ -1,6 +1,6 @@
 """Symbolic verification of the atmospheric lapse rate problem.
 
-UCSD Physics PhD qualifying exam, Fall 2016, Problem 8 (qual-2016f-08.qmd).
+UCSD Physics PhD qualifying exam, Fall 2016, Problem 8 (quals-practice.qmd).
 
 Boxed results checked:
   (a) p(z)   = p0 (1 - Λz/T0)^(mg/k_B Λ)  ≈ p0 exp(-mgz / k_B T0)

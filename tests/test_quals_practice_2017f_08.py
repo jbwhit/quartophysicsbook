@@ -107,7 +107,7 @@ def test_qual_2017f_08_error_estimate():
     dlnz_dlnTc = (T_c * r.diff(T_c) / r).subs(NUMBERS)
     dlnz_dlnTp = (T_p * r.diff(T_p) / r).subs(NUMBERS)
     assert abs(float(dlnz_dlnTc) - 2.3) < 0.05
-    assert abs(float(dlnz_dlnTp) + 2.4) < 0.1
+    assert abs(float(dlnz_dlnTp) + 2.45) < 0.01
 
     # Grey coals, emissivity 0.9: ~6% lower.
     grey = Rational(1, 2) * sqrt(
