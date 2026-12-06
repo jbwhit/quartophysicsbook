@@ -18,6 +18,10 @@ permissions:
 concurrency:
   group: "pages"
   cancel-in-progress: false
+  # Keep every pending run. The default keeps one and cancels the rest, so a
+  # stale re-run or a manual dispatch could evict a newer commit's publish;
+  # the check-tip job below then skips any run that is no longer main's tip.
+  queue: max
 
 jobs:
   test:
@@ -54,7 +58,8 @@ jobs:
       # 1.11.9 calls it anonymously, which can hit the shared-runner rate limit
       # (a 403, as on 2026-12-06); releases after it send GH_TOKEN (fix
       # backported to the 1.11 branch on 2026-11-17). The retry covers the
-      # anonymous case until CI picks up such a release.
+      # anonymous case until CI picks up such a release, but only for a transient
+      # 403: all three attempts can fall in the same rate-limit window.
       - name: Install LaTeX
         env:
           GH_TOKEN: ${{ github.token }}
@@ -87,19 +92,18 @@ jobs:
         with:
           path: _book
 
-  deploy:
+  # The "pages" lock runs publishes one at a time in the order they started
+  # waiting, so a re-run of an old commit (or a run that started late) could
+  # otherwise publish it over a newer one. Deploy only if this run's commit is
+  # still the tip of main; a newer commit's own run deploys that one. This is a
+  # separate job so a skipped run records no github-pages deployment.
+  check-tip:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    timeout-minutes: 5
+    outputs:
+      deploy: ${{ steps.tip.outputs.deploy }}
     steps:
-      # The workflow-wide "pages" lock serializes deploys but queues runs by
-      # when they start waiting, so a re-run of an old commit (or a run that
-      # started late) could otherwise publish it over a newer one. Only deploy
-      # if this run's commit is still the tip of main; a newer commit's own run
-      # deploys that one.
       - name: Check this commit is still the tip of main
         id: tip
         env:
@@ -109,11 +113,19 @@ jobs:
           if [ "$tip" = "$GITHUB_SHA" ]; then
             echo "deploy=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::main is at $tip; not deploying the older $GITHUB_SHA"
+            echo "::notice::main is at $tip; not deploying $GITHUB_SHA"
             echo "deploy=false" >> "$GITHUB_OUTPUT"
           fi
 
+  deploy:
+    needs: [build, check-tip]
+    if: needs.check-tip.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        if: steps.tip.outputs.deploy == 'true'
         uses: actions/deploy-pages@v5
