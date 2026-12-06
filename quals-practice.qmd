@@ -2,7 +2,7 @@
 
 ::: {.callout-note}
 ## Draft pilot
-Five electrostatics and thermal-physics problems from the UCSD physics PhD qualifying exam (four from the undergraduate-level day, one from the graduate day's general section), worked with the 7 Ds. Every boxed result has a SymPy test in `tests/test_quals_practice_*.py`. Where the original answer key went wrong or took a shortcut, the solution here is derived from scratch and checked; the key is not reproduced. Permission to publish the problem statements has not yet been sorted out.
+Five electrostatics and thermal-physics problems from Part I (the first day) of the UCSD physics PhD qualifying exam, worked with the 7 Ds. Every boxed result has a SymPy test in `tests/test_quals_practice_*.py`. Where the original answer key went wrong or took a shortcut, the solution here is derived from scratch and checked; the key is not reproduced. Permission to publish the problem statements has not yet been sorted out.
 :::
 
 ## Charged Ball Above Salt Water {.unnumbered}
@@ -54,7 +54,7 @@ Ball details do not matter: a uniformly charged ball looks like a point charge f
 
 ### Derivation {.unnumbered}
 
-**Field at the surface.** $Q$ at $(0, d)$ and $-Q$ at $(0, -d)$. At a surface point a distance $r$ from the axis, both are a distance $\sqrt{r^2 + d^2}$ away. Their horizontal components cancel; their vertical components add (both point down, toward the water):
+**Field at the surface.** $Q$ at $(0, d)$ and $-Q$ at $(0, -d)$. At a surface point a distance $r$ from the axis, both are a distance $\sqrt{r^2 + d^2}$ away. Their horizontal components cancel; their vertical components add (for $Q > 0$ both point down, toward the water; below, $E$ is the downward component, so $E_z = -E$):
 
 $$E(r) = 2 \cdot \frac{1}{4\pi\varepsilon_0} \frac{Q}{r^2 + d^2} \cdot \frac{d}{\sqrt{r^2 + d^2}} = \frac{1}{2\pi\varepsilon_0} \frac{Q d}{\left(r^2 + d^2\right)^{3/2}}$$
 
@@ -381,7 +381,7 @@ Limiting cases (on the stable root $f_-$):
 - $d_0 \rightarrow \infty$: $f \rightarrow 0$. Plates far apart, field $V/d_0$ vanishes — makes sense!
 - Largest voltage: $f(1-f) \le \tfrac{1}{4}$, so a solution exists only for
 
-  $$V \le V_\text{max} = d_0\sqrt{\frac{p_0}{2\varepsilon_0}}$$
+  $$|V| \le V_\text{max} = d_0\sqrt{\frac{p_0}{2\varepsilon_0}}$$
 
   At $V_\text{max}$ the two roots merge at $f = \tfrac{1}{2}$, where $d\Pi/df = 0$. Above it there is no equilibrium and the piston snaps onto the bottom plate (pull-in). The electric pull grows as $1/d^2$ while the gas pressure grows only as $1/d$, so the pull must win at small enough $d$ — makes sense!
 
@@ -544,7 +544,7 @@ Exponent in (b) is a pure number, and $T_0 - \Gamma z$ is a temperature. $\check
 Limiting cases:
 
 - $z \to 0$: $p \to p_0$ and $T_p \to T_0$ — makes sense!
-- $\Lambda \to 0$ (isothermal atmosphere): $(1 - \Lambda z/T_0)^{mg/k_B\Lambda} \to e^{-mgz/k_B T_0}$ exactly, the textbook barometric formula — makes sense! The parcel still cools, $T_p \to T_0 e^{-\Gamma z/T_0} < T_0$, so it sinks back: stable — makes sense!
+- $\Lambda \to 0$ (isothermal atmosphere): $(1 - \Lambda z/T_0)^{\frac{mg}{k_B\Lambda}} \to e^{-mgz/k_B T_0}$ exactly, the textbook barometric formula — makes sense! The parcel still cools, $T_p \to T_0 e^{-\Gamma z/T_0} < T_0$, so it sinks back: stable — makes sense!
 - $\Lambda = \Gamma$: $T_p(z) = T_0(1 - \Gamma z/T_0) = T(z)$ exactly. Parcel always matches its surroundings: neutral, the dividing line — makes sense!
 - $\Lambda < 0$ (temperature inversion, warm air on top): $T_p - T \approx (\Lambda - \Gamma) z < 0$, stable. Inversions trap smog over cities — makes sense!
 - $c_p \to \infty$ (parcel with enormous heat capacity): $\Gamma \to 0$, $T_p \to T_0$. The parcel cannot cool, so any positive lapse rate leaves it warmer than its surroundings: unstable for all $\Lambda > 0$ — makes sense!
@@ -653,7 +653,7 @@ $$\frac{1}{F} = 1 + 4\frac{z^2}{D^2} \implies \frac{z}{D} = \frac{1}{2}\sqrt{\fr
 
 $$\frac{1}{F} - 1 = \frac{T_c^4 - T_g^4 - 2T_p^4 + T_g^4 + T_s^4}{2T_p^4 - T_g^4 - T_s^4}$$
 
-A finite height needs $0 < F < 1$: the coals must be hot enough that the paper would reach $T_p$ with a full hemisphere of coal ($T_c^4 > 2T_p^4 - T_s^4$), and the surroundings alone must not get it there ($T_g^4 + T_s^4 < 2T_p^4$). $T_g$ cancels in the numerator:
+With coals hotter than the ground ($T_c > T_g$), a positive finite height needs $0 < F < 1$: the coals must be hot enough that the paper would reach $T_p$ with a full hemisphere of coal ($T_c^4 > 2T_p^4 - T_s^4$), and the surroundings alone must not get it there ($T_g^4 + T_s^4 < 2T_p^4$). $T_g$ cancels in the numerator:
 
 $$\boxed{\frac{z}{D} = \frac{1}{2}\sqrt{\frac{T_c^4 - 2T_p^4 + T_s^4}{2T_p^4 - T_g^4 - T_s^4}}}$$
 
@@ -689,6 +689,6 @@ $T_c = 900$ K gives $z/D \approx 1.07$; $T_c = 1100$ K gives $z/D \approx 1.70$.
 
 $$z \approx 1.4\,D \quad (\text{range } 1\text{--}2\,D)$$
 
-Sanity check on the neglected air. Convection off both faces, $2h(T_p - T_\text{air})$ with $h \approx 10$--$20$ W m$^{-2}$ K$^{-1}$ and $T_\text{air} = 300$ K, adds $4$--$8$ kW m$^{-2}$ of loss, comparable to the radiative loss $\sigma(2T_p^4 - T_g^4 - T_s^4) \approx 6.5$ kW m$^{-2}$. With 300 K air, that pulls the answer in to $z \approx 0.85$--$1.0\,D$. But the air above a fire is not at 300 K: a hot plume rising off the coals heats the paper instead of cooling it, and can push the ignition height out again. So convection is a correction of order one in either direction, and the radiative answer is an estimate, not a bound.
+Sanity check on the neglected air. Convection off both faces, $2h(T_p - T_\text{air})$ with $h \approx 10$--$20$ W m$^{-2}$ K$^{-1}$ and $T_\text{air} = 300$ K, adds $4$--$8$ kW m$^{-2}$ of loss, comparable to the radiative loss $\sigma(2T_p^4 - T_g^4 - T_s^4) \approx 6.5$ kW m$^{-2}$. With 300 K air, that pulls the answer in to $z \approx 0.85$--$1.0\,D$. But the air above a fire is not at 300 K. A plume cooler than the paper still cools it, only less; one hotter than the paper heats it and pushes the ignition height out. So convection can shift the answer either way, by anything from a little to order one, and the radiative answer is an estimate, not a bound.
 
 
