@@ -1,0 +1,41 @@
+name: Tests
+
+# Lint and the SymPy derivation tests on pull requests. Pushes to main are
+# tested by publish.yml's test job, which gates the deploy, so this workflow
+# runs on PRs only: every merge commit and every ready PR head is tested once.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+# A later push to the same PR cancels the run it supersedes. The draft suffix
+# keeps a skipped draft run from cancelling the real run that
+# ready_for_review starts on the same head.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}-${{ github.event.pull_request.draft && 'draft' || 'ready' }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # Drafts skip (a skipped run is not a pass); marking the PR ready tests the head.
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      # --locked: fail if uv.lock does not match pyproject.toml, instead of
+      # quietly re-resolving and testing something other than what is committed.
+      - name: Check formatting and lint
+        run: |
+          uv run --locked ruff format --check .
+          uv run --locked ruff check .
+
+      - name: Run derivation tests
+        run: uv run --locked pytest tests/ -q
