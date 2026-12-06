@@ -2,7 +2,8 @@ name: Tests
 
 # Lint and the SymPy derivation tests on pull requests. Pushes to main are
 # tested by publish.yml's test job, which gates the deploy, so this workflow
-# runs on PRs only: every merge commit and every ready PR head is tested once.
+# runs on PRs only, so a commit is not routinely tested twice (re-marking a PR
+# ready or reopening it can repeat a run on the same head).
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
