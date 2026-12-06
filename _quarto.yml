@@ -33,6 +33,9 @@ book:
     - part: "Modern Physics"
       chapters:
         - relativity.qmd
+    - part: "Practice Problems"
+      chapters:
+        - quals-practice.qmd
     - references.qmd
 
 bibliography: references.bib
