@@ -20,15 +20,29 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@v2
 
+      # Quarto looks up the latest TinyTeX release through the GitHub API. Quarto
+      # 1.11.9 calls it anonymously, which can hit the shared-runner rate limit
+      # (a 403, as on 2026-12-06); releases after it send GH_TOKEN (fix
+      # backported to the 1.11 branch on 2026-11-17). The retry covers the
+      # anonymous case until CI picks up such a release.
       - name: Install LaTeX
-        run: quarto install tinytex
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in 1 2 3; do
+            quarto install tinytex && break
+            [ "$attempt" -eq 3 ] && exit 1
+            echo "::warning::quarto install tinytex failed (attempt $attempt); retrying in 30 s"
+            sleep 30
+          done
 
       - name: Install TikZ dependencies
         run: |
@@ -37,15 +51,15 @@ jobs:
 
       - name: Add TinyTeX to PATH
         run: |
-          echo "$HOME/bin" >> $GITHUB_PATH
-          echo "$HOME/.TinyTeX/bin/x86_64-linux" >> $GITHUB_PATH
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.TinyTeX/bin/x86_64-linux" >> "$GITHUB_PATH"
 
       - name: Render PDF
         run: quarto render --to pdf
 
       - name: Publish PDF to GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: _book/Think-Like-A-Physicist.pdf
           fail_on_unmatched_files: true
