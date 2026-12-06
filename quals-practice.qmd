@@ -47,7 +47,7 @@ $z$ points up, with $z = 0$ at the undisturbed (flat, far-away) water level. The
 Electrostatics with a conductor, then hydrostatics.
 
 1. Salt water is a good conductor, so its surface is an equipotential and the field just above it is normal to it. Since $h \ll d$, treat the surface as the flat plane $z = 0$: **method of images** — a charge $-Q$ at $z = -d$.
-2. The induced charge $\sigma$ sits in the field and is pulled outward (up, into the air) with **electrostatic pressure** $p_E = \sigma^2/2\varepsilon_0 = \tfrac{1}{2}\varepsilon_0 E^2$. The sign of $\sigma$ does not matter — a conductor surface is always pulled toward the field.
+2. The induced charge $\sigma$ sits in the field and is pulled outward (up, into the air) with **electrostatic pressure** $p_E = \sigma^2/2\varepsilon_0 = \tfrac{1}{2}\varepsilon_0 E^2$. The sign of $\sigma$ does not matter — a conductor surface is always pulled outward along its normal, out of the conductor.
 3. That upward pull is balanced by **hydrostatic pressure**: the water rises until the column of height $h$ makes up the deficit, $\rho g h = p_E$.
 
 Ball details do not matter: a uniformly charged ball looks like a point charge from outside.
@@ -501,7 +501,7 @@ Now use $\Lambda z \ll T_0$: $\ln(1 - x) \approx -x$, so the exponent becomes $-
 
 $$\boxed{p(z) = p_0\left(1 - \frac{\Lambda z}{T_0}\right)^{\frac{mg}{k_B\Lambda}} \approx p_0 \exp\left(-\frac{mgz}{k_B T_0}\right)}$$
 
-The isothermal barometric formula. The next term in the exponent is $-\frac{mgz}{k_B T_0}\cdot\frac{\Lambda z}{2T_0}$, a fractional correction of $\Lambda z / 2T_0$.
+The isothermal barometric formula. The next term in the exponent is $-\frac{mgz}{k_B T_0}\cdot\frac{\Lambda z}{2T_0}$, a fractional correction of $\Lambda z / 2T_0$ to the exponent. For $p$ itself to be accurate, that correction must also be small in absolute terms: $\frac{mgz}{k_B T_0}\cdot\frac{|\Lambda| z}{2T_0} \ll 1$.
 
 **(b)** Same integral, with $\Gamma$ in place of $mg/k_B$:
 
@@ -544,7 +544,7 @@ Exponent in (b) is a pure number, and $T_0 - \Gamma z$ is a temperature. $\check
 Limiting cases:
 
 - $z \to 0$: $p \to p_0$ and $T_p \to T_0$ — makes sense!
-- $\Lambda \to 0$ (isothermal atmosphere): $(1 - \Lambda z/T_0)^{\frac{mg}{k_B\Lambda}} \to e^{-mgz/k_B T_0}$ exactly, the textbook barometric formula — makes sense! The parcel still cools, $T_p \to T_0 e^{-\Gamma z/T_0} < T_0$, so it sinks back: stable — makes sense!
+- $\Lambda \to 0$ (isothermal atmosphere): $(1 - \Lambda z/T_0)^{\frac{mg}{k_B\Lambda}} \to e^{-\frac{mgz}{k_B T_0}}$ exactly, the textbook barometric formula — makes sense! The parcel still cools, $T_p \to T_0 e^{-\Gamma z/T_0} < T_0$, so it sinks back: stable — makes sense!
 - $\Lambda = \Gamma$: $T_p(z) = T_0(1 - \Gamma z/T_0) = T(z)$ exactly. Parcel always matches its surroundings: neutral, the dividing line — makes sense!
 - $\Lambda < 0$ (temperature inversion, warm air on top): $T_p - T \approx (\Lambda - \Gamma) z < 0$, stable. Inversions trap smog over cities — makes sense!
 - $c_p \to \infty$ (parcel with enormous heat capacity): $\Gamma \to 0$, $T_p \to T_0$. The parcel cannot cool, so any positive lapse rate leaves it warmer than its surroundings: unstable for all $\Lambda > 0$ — makes sense!
@@ -689,6 +689,6 @@ $T_c = 900$ K gives $z/D \approx 1.07$; $T_c = 1100$ K gives $z/D \approx 1.70$.
 
 $$z \approx 1.4\,D \quad (\text{range } 1\text{--}2\,D)$$
 
-Sanity check on the neglected air. Convection off both faces, $2h(T_p - T_\text{air})$ with $h \approx 10$--$20$ W m$^{-2}$ K$^{-1}$ and $T_\text{air} = 300$ K, adds $4$--$8$ kW m$^{-2}$ of loss, comparable to the radiative loss $\sigma(2T_p^4 - T_g^4 - T_s^4) \approx 6.5$ kW m$^{-2}$. With 300 K air, that pulls the answer in to $z \approx 0.85$--$1.0\,D$. But the air above a fire is not at 300 K. A plume cooler than the paper still cools it, only less; one hotter than the paper heats it and pushes the ignition height out. So convection can shift the answer either way, by anything from a little to order one, and the radiative answer is an estimate, not a bound.
+Sanity check on the neglected air. Convection off both faces, $2h(T_p - T_\text{air})$ with $h \approx 10$--$20$ W m$^{-2}$ K$^{-1}$ and $T_\text{air} = 300$ K, adds $4$--$8$ kW m$^{-2}$ of loss, comparable to the radiative loss $\sigma(2T_p^4 - T_g^4 - T_s^4) \approx 6.5$ kW m$^{-2}$. With 300 K air, that pulls the answer in to $z \approx 0.85$--$1.0\,D$. But the air above a fire is not at 300 K. A plume cooler than the paper still cools it, only less; one hotter than the paper heats it and pushes the ignition height out. So convection can shift the answer either way, and by a lot: a plume hot enough to nearly cancel the paper's radiative loss sends the ignition height far out. The radiative answer is the answer to the problem as posed (convection ignored), not a bound on a real fire.
 
 
