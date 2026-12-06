@@ -1,19 +1,24 @@
 name: Tests
 
-# Lint and the SymPy derivation tests on pull requests. Pushes to main are
-# tested by publish.yml's test job, which gates the deploy, so this workflow
-# runs on PRs only, so a commit is not routinely tested twice (re-marking a PR
-# ready or reopening it can repeat a run on the same head).
+# Lint and the SymPy derivation tests on every push to main and on ready pull
+# requests. publish.yml also tests before it deploys, but its workflow-wide
+# "pages" lock replaces a pending run when a third push arrives (which is what
+# keeps an older build from deploying over a newer one), so on its own it can
+# skip testing a merge. This workflow has no such lock: every merge commit is
+# tested here.
 on:
+  push:
+    branches: [main]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
 
-# A later push to the same PR cancels the run it supersedes. The draft suffix
-# keeps a skipped draft run from cancelling the real run that
-# ready_for_review starts on the same head.
+# A later push to the same PR cancels the run it supersedes; pushes to main are
+# keyed on run_id, so one merge never cancels another's run. The draft suffix
+# keeps a skipped draft run from cancelling the real run that ready_for_review
+# starts on the same head.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}-${{ github.event.pull_request.draft && 'draft' || 'ready' }}
   cancel-in-progress: true
@@ -21,7 +26,7 @@ concurrency:
 jobs:
   test:
     # Drafts skip (a skipped run is not a pass); marking the PR ready tests the head.
-    if: ${{ !github.event.pull_request.draft }}
+    if: ${{ github.event_name == 'push' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
