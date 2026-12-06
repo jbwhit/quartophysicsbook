@@ -18,6 +18,10 @@ permissions:
 concurrency:
   group: "pages"
   cancel-in-progress: false
+  # Keep every pending run. The default keeps one and cancels the rest, so a
+  # stale re-run or a manual dispatch could evict a newer commit's publish;
+  # the check-tip job below then skips any run that is no longer main's tip.
+  queue: max
 
 jobs:
   test:
@@ -25,10 +29,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        # setup-uv publishes no floating major tag from v8 on, so pin the release.
+        uses: astral-sh/setup-uv@v10.4.2
 
       - name: Check formatting and lint
         run: |
@@ -44,13 +49,27 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@v2
 
+      # Quarto looks up the latest TinyTeX release through the GitHub API. Quarto
+      # 1.11.9 calls it anonymously, which can hit the shared-runner rate limit
+      # (a 403, as on 2026-12-06); releases after it send GH_TOKEN (fix
+      # backported to the 1.11 branch on 2026-11-17). The retry covers the
+      # anonymous case until CI picks up such a release, but only for a transient
+      # 403: all three attempts can fall in the same rate-limit window.
       - name: Install LaTeX
-        run: quarto install tinytex
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in 1 2 3; do
+            quarto install tinytex && break
+            [ "$attempt" -eq 3 ] && exit 1
+            echo "::warning::quarto install tinytex failed (attempt $attempt); retrying in 30 s"
+            sleep 30
+          done
 
       - name: Install TikZ dependencies
         run: |
@@ -59,8 +78,8 @@ jobs:
 
       - name: Add TinyTeX to PATH
         run: |
-          echo "$HOME/bin" >> $GITHUB_PATH
-          echo "$HOME/.TinyTeX/bin/x86_64-linux" >> $GITHUB_PATH
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.TinyTeX/bin/x86_64-linux" >> "$GITHUB_PATH"
 
       - name: Verify pdflatex
         run: which pdflatex && pdflatex --version | head -1
@@ -69,18 +88,62 @@ jobs:
         run: quarto render
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _book
 
-  deploy:
+  # The "pages" lock runs publishes one at a time in the order they started
+  # waiting, so a re-run of an old commit (or a run that started late) could
+  # otherwise publish it over a newer one. Deploy only if this run's commit is
+  # still the tip of main; a newer commit's own run deploys that one. This is a
+  # separate job so a skipped run records no github-pages deployment.
+  check-tip:
     needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      deploy: ${{ steps.tip.outputs.deploy }}
+    steps:
+      - name: Check this commit is still the tip of main
+        id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+          if [ "$tip" = "$GITHUB_SHA" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::main is at $tip; not deploying $GITHUB_SHA"
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    needs: [build, check-tip]
+    if: needs.check-tip.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # Same check again: "Re-run failed jobs" reuses check-tip's old output, so
+      # a re-run of a failed deploy could otherwise publish a commit that is no
+      # longer the tip. (In that rare case an empty deployment is recorded, but
+      # nothing stale is published; a re-run at the tip still deploys.)
+      - name: Re-check this commit is still the tip of main
+        id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+          if [ "$tip" = "$GITHUB_SHA" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::main is at $tip; not deploying $GITHUB_SHA"
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        if: steps.tip.outputs.deploy == 'true'
+        uses: actions/deploy-pages@v5
