@@ -126,6 +126,24 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # Same check again: "Re-run failed jobs" reuses check-tip's old output, so
+      # a re-run of a failed deploy could otherwise publish a commit that is no
+      # longer the tip. (In that rare case an empty deployment is recorded, but
+      # nothing stale is published; a re-run at the tip still deploys.)
+      - name: Re-check this commit is still the tip of main
+        id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+          if [ "$tip" = "$GITHUB_SHA" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::main is at $tip; not deploying $GITHUB_SHA"
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy to GitHub Pages
         id: deployment
+        if: steps.tip.outputs.deploy == 'true'
         uses: actions/deploy-pages@v5
