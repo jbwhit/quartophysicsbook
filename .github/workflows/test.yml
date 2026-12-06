@@ -2,10 +2,9 @@ name: Tests
 
 # Lint and the SymPy derivation tests on every push to main and on ready pull
 # requests. publish.yml also tests before it deploys, but its workflow-wide
-# "pages" lock replaces a pending run when a third push arrives (which is what
-# keeps an older build from deploying over a newer one), so on its own it can
-# skip testing a merge. This workflow has no such lock: every merge commit is
-# tested here.
+# "pages" lock replaces a pending run when a third push arrives, so on its own
+# it can skip testing a merge. This workflow has no such lock: every merge
+# commit is tested here.
 on:
   push:
     branches: [main]
