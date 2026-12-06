@@ -11,6 +11,7 @@ Boxed results checked:
 
 from sympy import (
     Rational,
+    diff,
     exp,
     integrate,
     limit,
@@ -118,11 +119,15 @@ def test_qual_2016f_08_instability_first_order():
 
 
 def test_qual_2016f_08_instability_exact():
-    """Exactly, T_p/T = (T/T0)^(Γ/Λ - 1); with T/T0 < 1 this exceeds 1 iff Λ > Γ."""
-    ratio = Tp_exact() / T_env()
+    """Exactly, d/dz ln(T_p/T) = (Λ - Γ)/T(z), for either sign of Λ; with T_p = T at
+    z = 0 and T > 0, the parcel is warmer at every height iff Λ > Γ."""
+    lam = symbols("lambda", real=True, nonzero=True)
+    lhs = diff(log(Tp_exact(lam)) - log(T_env(lam)), z)
+    assert simplify(lhs - (lam - Gam) / T_env(lam)) == 0
+    assert simplify(Tp_exact(lam).subs(z, 0) - T_env(lam).subs(z, 0)) == 0
+    # The closed form for Λ > 0, with spot checks either side of the threshold
     expected = (T_env() / T0) ** (Gam / Lam - 1)
-    assert _same(ratio, expected)
-    # Spot-check both sides of the threshold at T/T0 = 1/2
+    assert _same(Tp_exact() / T_env(), expected)
     half = {z: T0 / (2 * Lam)}
     assert expected.subs(half).subs(c_p, m * g / (Lam / 2)) > 1  # Γ = Λ/2
     assert expected.subs(half).subs(c_p, m * g / (2 * Lam)) < 1  # Γ = 2Λ
@@ -181,8 +186,7 @@ def test_qual_2016f_08_limit_isothermal_atmosphere():
 
 def test_qual_2016f_08_limit_neutral():
     """Λ = Γ: parcel tracks the atmosphere exactly, T_p = T."""
-    Tp_neutral = T0 * (1 - Gam * z / T0) ** (Gam / Gam)
-    assert simplify(Tp_neutral - T_env(Gam)) == 0
+    assert simplify(Tp_exact(Gam) - T_env(Gam)) == 0
 
 
 def test_qual_2016f_08_limit_inversion():

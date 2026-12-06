@@ -2,7 +2,7 @@
 
 ::: {.callout-note}
 ## Draft pilot
-Five problems from the first (undergraduate-level) day of the UCSD physics PhD qualifying exam, worked with the 7 Ds. Every boxed result has a SymPy test in `tests/test_quals_practice_*.py`. Where the original answer key went wrong or took a shortcut, the solution here is derived from scratch and checked; the key is not reproduced. Permission to publish the problem statements has not yet been sorted out.
+Five electrostatics and thermal-physics problems from the UCSD physics PhD qualifying exam (four from the undergraduate-level day, one from the graduate day's general section), worked with the 7 Ds. Every boxed result has a SymPy test in `tests/test_quals_practice_*.py`. Where the original answer key went wrong or took a shortcut, the solution here is derived from scratch and checked; the key is not reproduced. Permission to publish the problem statements has not yet been sorted out.
 :::
 
 ## Charged Ball Above Salt Water {.unnumbered}
@@ -70,7 +70,11 @@ $$\sigma = -\varepsilon_0 E = -\frac{Q}{2\pi d^2}$$
 
 **Force per area.** A patch of surface charge feels the field of everything *except itself*. Its own field is $\sigma/2\varepsilon_0$ on each side, so the field from everything else is the average of the outside ($E$) and inside ($0$) fields, $E/2$:
 
-$$p_E = |\sigma| \cdot \frac{E}{2} = \frac{\sigma^2}{2\varepsilon_0} = \frac{1}{2}\varepsilon_0 E^2$$
+With $+\hat z$ up, the field just above $P$ points down for $Q > 0$: $E_z = -E$ and $\sigma = \varepsilon_0 E_z$. The upward pull per area is
+
+$$p_E = \sigma \cdot \frac{E_z}{2} = \frac{\sigma^2}{2\varepsilon_0} = \frac{1}{2}\varepsilon_0 E^2$$
+
+positive for either sign of $Q$ (both $\sigma$ and $E_z$ flip).
 
 (Check: for a flat surface the rest of the sheet's charge lies in the plane and gives no normal field at $P$, so "everything else" is just the ball, and $E/2 = E_Q$ — the same number.)
 
@@ -207,7 +211,7 @@ F_z &= \frac{Q^2}{8\pi R^4}\int_0^{2\pi}\!d\varphi\int_0^{\theta_0}\! R^2\sin\th
 &= \frac{Q^2}{8R^2}\left(1 - \frac{d^2}{R^2}\right)
 \end{aligned}$$
 
-$\int \cos\theta\,dA$ is just the projected area $\pi a^2 = \pi(R^2 - d^2)$: pressure times shadow.
+$\int \cos\theta\,dA$ is just the (signed) projected area $\pi(R^2 - d^2)$: pressure times shadow. For a cap bigger than a hemisphere ($d < 0$) the part below the equator projects with negative sign, which is why the net area is still $\pi(R^2 - d^2)$.
 
 Statics, $\mathbf{F}_\text{ext} = -\mathbf{F}$:
 
@@ -361,7 +365,7 @@ At an equilibrium $\Pi = 0$ and
 
 $$\frac{d\Pi}{df} = \frac{p_0(1-2f)}{(1-f)^2}$$
 
-Pushing the piston down (increasing $f$) must raise the net upward push, so stability needs $d\Pi/df > 0$, i.e. $f < \tfrac{1}{2}$. The root $f_-$ is the stable one, and it is the one that starts at $f = 0$ when $V = 0$. The root $f_+$ is an unstable balance near the bottom plate.
+Pushing the piston down (increasing $f$) must raise the net upward push, so stability needs $d\Pi/df > 0$, i.e. $f < \tfrac{1}{2}$. For $0 < |V| < V_\text{max}$ (below), the root $f_-$ is the stable one, and it is the one that starts at $f = 0$ when $V = 0$. The root $f_+$ is an unstable balance near the bottom plate. (At $V = 0$ the "root" $f_+ = 1$ is zero gap, not a balance; at $V_\text{max}$ the two merge with $d\Pi/df = 0$.)
 
 ### Dimensions {.unnumbered}
 
@@ -495,7 +499,7 @@ $$\ln\frac{p}{p_0} = \frac{mg}{k_B \Lambda}\ln\left(1 - \frac{\Lambda z}{T_0}\ri
 
 Now use $\Lambda z \ll T_0$: $\ln(1 - x) \approx -x$, so the exponent becomes $-mgz/(k_B T_0)$.
 
-$$\boxed{p(z) = p_0\left(1 - \frac{\Lambda z}{T_0}\right)^{mg/k_B\Lambda} \approx p_0 \exp\left(-\frac{mgz}{k_B T_0}\right)}$$
+$$\boxed{p(z) = p_0\left(1 - \frac{\Lambda z}{T_0}\right)^{\frac{mg}{k_B\Lambda}} \approx p_0 \exp\left(-\frac{mgz}{k_B T_0}\right)}$$
 
 The isothermal barometric formula. The next term in the exponent is $-\frac{mgz}{k_B T_0}\cdot\frac{\Lambda z}{2T_0}$, a fractional correction of $\Lambda z / 2T_0$.
 
@@ -503,7 +507,7 @@ The isothermal barometric formula. The next term in the exponent is $-\frac{mgz}
 
 $$\int_{T_0}^{T_p} \frac{dT'}{T'} = -\Gamma\int_0^z \frac{dz'}{T_0 - \Lambda z'} \implies \ln\frac{T_p}{T_0} = \frac{\Gamma}{\Lambda}\ln\left(1 - \frac{\Lambda z}{T_0}\right)$$
 
-Expand to first order in $z$ (good when $\Gamma z \ll T_0$):
+Expand to first order in $z$ (good when both $|\Lambda| z \ll T_0$ and $\Gamma z \ll T_0$):
 
 $$\boxed{T_p(z) = T_0\left(1 - \frac{\Lambda z}{T_0}\right)^{\Gamma/\Lambda} \approx T_0 - \Gamma z}$$
 
@@ -517,11 +521,11 @@ For $z > 0$ this is positive when $\Lambda > \Gamma$:
 
 $$\boxed{\Lambda > \Gamma = \frac{mg}{c_p} \quad \text{(unstable)}}$$
 
-Bonus: the condition is exact, not just first order. Since $1 - \Lambda z/T_0 = T(z)/T_0$, the exact (b) result reads $T_p = T_0 (T/T_0)^{\Gamma/\Lambda}$, so
+Bonus: the condition is exact, not just first order. From $dT_p/dz = -\Gamma T_p/T$ and $dT/dz = -\Lambda$,
 
-$$\frac{T_p}{T} = \left(\frac{T}{T_0}\right)^{\Gamma/\Lambda - 1}$$
+$$\frac{d}{dz}\ln\frac{T_p}{T} = \frac{\Lambda - \Gamma}{T(z)}$$
 
-Above the ground $T/T_0 < 1$, so $T_p > T$ exactly when the power is negative: $\Gamma/\Lambda < 1$, i.e. $\Lambda > \Gamma$.
+The parcel starts at $T_p = T$, and $T(z) > 0$, so $T_p > T$ at every height exactly when $\Lambda > \Gamma$. This holds for any sign of $\Lambda$, including isothermal air and inversions (it assumes constant $g$ and $c_p$).
 
 ### Dimensions {.unnumbered}
 
@@ -649,7 +653,7 @@ $$\frac{1}{F} = 1 + 4\frac{z^2}{D^2} \implies \frac{z}{D} = \frac{1}{2}\sqrt{\fr
 
 $$\frac{1}{F} - 1 = \frac{T_c^4 - T_g^4 - 2T_p^4 + T_g^4 + T_s^4}{2T_p^4 - T_g^4 - T_s^4}$$
 
-$T_g$ cancels in the numerator:
+A finite height needs $0 < F < 1$: the coals must be hot enough that the paper would reach $T_p$ with a full hemisphere of coal ($T_c^4 > 2T_p^4 - T_s^4$), and the surroundings alone must not get it there ($T_g^4 + T_s^4 < 2T_p^4$). $T_g$ cancels in the numerator:
 
 $$\boxed{\frac{z}{D} = \frac{1}{2}\sqrt{\frac{T_c^4 - 2T_p^4 + T_s^4}{2T_p^4 - T_g^4 - T_s^4}}}$$
 
@@ -664,7 +668,7 @@ Limiting cases:
 - $z \to 0$: $F \to 1$. The paper's whole lower sky is coal -- makes sense!
 - $z \gg D$: $F \to D^2/4z^2$. Inverse-square law for a distant source -- makes sense!
 - $T_c \to \infty$: $z/D \to \infty$, growing as $z/D \approx \tfrac{1}{2}T_c^2/\sqrt{2T_p^4 - T_g^4 - T_s^4}$. Hotter coals ignite paper from farther away, and far away the coal flux falls as $D^2/z^2$ -- makes sense!
-- $T_c^4 \to 2T_p^4 - T_s^4$: $z \to 0$. Coals just hot enough that the paper reaches $T_p$ only when they fill its whole lower hemisphere: it has to touch them -- makes sense!
+- $T_c^4 \to 2T_p^4 - T_s^4$: $z \to 0^+$. Coals just hot enough that the paper reaches $T_p$ only when they fill its whole lower hemisphere (at actual contact, conduction takes over and this model no longer applies) -- makes sense!
 - $T_g, T_s \to T_p$: $z/D \to \infty$. Surroundings already at the ignition temperature: the paper ignites anywhere -- makes sense!
 
 ### Substitution {.unnumbered}
@@ -685,6 +689,6 @@ $T_c = 900$ K gives $z/D \approx 1.07$; $T_c = 1100$ K gives $z/D \approx 1.70$.
 
 $$z \approx 1.4\,D \quad (\text{range } 1\text{--}2\,D)$$
 
-Sanity check on the neglected air. Convection off both faces, $2h(T_p - T_\text{air})$ with $h \approx 10$--$20$ W m$^{-2}$ K$^{-1}$ and $T_\text{air} = 300$ K, adds $4$--$8$ kW m$^{-2}$ of loss, comparable to the radiative loss $\sigma(2T_p^4 - T_g^4 - T_s^4) \approx 6.5$ kW m$^{-2}$. It pulls the answer in to $z \approx 0.85$--$1.0\,D$. Real paper must come closer than the vacuum answer -- the radiative result is an upper bound.
+Sanity check on the neglected air. Convection off both faces, $2h(T_p - T_\text{air})$ with $h \approx 10$--$20$ W m$^{-2}$ K$^{-1}$ and $T_\text{air} = 300$ K, adds $4$--$8$ kW m$^{-2}$ of loss, comparable to the radiative loss $\sigma(2T_p^4 - T_g^4 - T_s^4) \approx 6.5$ kW m$^{-2}$. With 300 K air, that pulls the answer in to $z \approx 0.85$--$1.0\,D$. But the air above a fire is not at 300 K: a hot plume rising off the coals heats the paper instead of cooling it, and can push the ignition height out again. So convection is a correction of order one in either direction, and the radiative answer is an estimate, not a bound.
 
 
