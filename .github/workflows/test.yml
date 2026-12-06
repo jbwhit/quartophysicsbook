@@ -24,16 +24,19 @@ concurrency:
 
 jobs:
   test:
-    # Drafts skip (a skipped run is not a pass); marking the PR ready tests the head.
+    # Drafts skip; marking the PR ready tests the head. A skipped run is no
+    # evidence the code passes, although GitHub counts it as passing for
+    # required checks, so wait for the ready run's success before merging.
     if: ${{ github.event_name == 'push' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        # setup-uv publishes no floating major tag from v8 on, so pin the release.
+        uses: astral-sh/setup-uv@v10.4.2
 
       # --locked: fail if uv.lock does not match pyproject.toml, instead of
       # quietly re-resolving and testing something other than what is committed.
