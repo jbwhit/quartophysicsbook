@@ -23,3 +23,9 @@ select = ["E", "F", "I"]
 # F841: derivation tests often bind a full set of physical symbols for
 #       readability even when not every one appears in the final assertion.
 ignore = ["E741", "F841"]
+
+[tool.uv]
+# Mirror of the global 7-day release cooldown (~/.config/uv/uv.toml). CI has no
+# global config, so without this the lockfile cannot be reproduced there and
+# `uv run` re-resolves without the cooldown.
+exclude-newer = "7 days"

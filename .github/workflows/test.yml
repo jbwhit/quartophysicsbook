@@ -1,0 +1,49 @@
+name: Tests
+
+# Lint and the SymPy derivation tests on every push to main and on ready pull
+# requests. publish.yml also tests before it deploys, but its workflow-wide
+# "pages" lock replaces a pending run when a third push arrives, so on its own
+# it can skip testing a merge. This workflow has no such lock: every merge
+# commit is tested here.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+# A later push to the same PR cancels the run it supersedes; pushes to main are
+# keyed on run_id, so one merge never cancels another's run. The draft suffix
+# keeps a skipped draft run from cancelling the real run that ready_for_review
+# starts on the same head.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}-${{ github.event.pull_request.draft && 'draft' || 'ready' }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # Drafts skip; marking the PR ready tests the head. A skipped run is no
+    # evidence the code passes, although GitHub counts it as passing for
+    # required checks, so wait for the ready run's success before merging.
+    if: ${{ github.event_name == 'push' || !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        # setup-uv publishes no floating major tag from v8 on, so pin the release.
+        uses: astral-sh/setup-uv@v10.4.2
+
+      # --locked: fail if uv.lock does not match pyproject.toml, instead of
+      # quietly re-resolving and testing something other than what is committed.
+      - name: Check formatting and lint
+        run: |
+          uv run --locked ruff format --check .
+          uv run --locked ruff check .
+
+      - name: Run derivation tests
+        run: uv run --locked pytest tests/ -q
